@@ -12,6 +12,7 @@ import {
   Layers,
   AlertCircle,
   ChevronDown,
+  CalendarDays,
 } from 'lucide-react';
 import { supabase } from './lib/supabase';
 
@@ -30,19 +31,19 @@ const priorityMeta: Record<Priority, { label: string; badge: string; bar: string
   high: {
     label: '高',
     badge: 'bg-rose-50 text-rose-700 border-rose-200',
-    bar: 'bg-rose-500',
+    bar: 'from-rose-500 to-orange-400',
     dot: 'bg-rose-500',
   },
   medium: {
     label: '中',
     badge: 'bg-amber-50 text-amber-700 border-amber-200',
-    bar: 'bg-amber-500',
+    bar: 'from-amber-500 to-yellow-400',
     dot: 'bg-amber-500',
   },
   low: {
     label: '低',
     badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    bar: 'bg-emerald-500',
+    bar: 'from-emerald-500 to-teal-400',
     dot: 'bg-emerald-500',
   },
 };
@@ -149,6 +150,12 @@ export default function App() {
     return { total, done, active, rate };
   }, [tasks]);
 
+  const today = new Date().toLocaleDateString('zh-CN', {
+    month: 'long',
+    day: 'numeric',
+    weekday: 'long',
+  });
+
   const tabs: { key: StatusFilter; label: string }[] = [
     { key: 'all', label: '全部' },
     { key: 'active', label: '进行中' },
@@ -156,29 +163,57 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-slate-50 to-sky-50 py-10 px-4 sm:px-6">
-      <div className="max-w-3xl mx-auto">
+    <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-violet-50 via-slate-50 to-sky-50 py-10 px-4 sm:px-6">
+      {/* 背景装饰光斑 */}
+      <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-violet-300/30 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-32 -right-24 w-96 h-96 rounded-full bg-sky-300/30 blur-3xl" />
+
+      <div className="relative max-w-3xl mx-auto">
         {/* 头部 */}
-        <header className="flex items-center gap-4 mb-8">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-sky-500 flex items-center justify-center shadow-lg shadow-indigo-200">
-            <ListTodo className="w-7 h-7 text-white" />
+        <header className="flex items-center justify-between mb-8 fade-up">
+          <div className="flex items-center gap-4">
+            <div className="relative">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 to-sky-500 flex items-center justify-center shadow-lg shadow-violet-300/50">
+                <ListTodo className="w-7 h-7 text-white" />
+              </div>
+            </div>
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-800">
+                智能任务管理
+              </h1>
+              <p className="text-sm text-slate-500 mt-0.5">高效规划 · 专注完成 · 轻松掌控每一天</p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-slate-800">智能任务管理</h1>
-            <p className="text-sm text-slate-500 mt-0.5">高效规划 · 专注完成 · 轻松掌控每一天</p>
+          <div className="hidden sm:flex items-center gap-1.5 text-xs text-slate-500 bg-white/70 backdrop-blur px-3 py-1.5 rounded-full border border-slate-200/70">
+            <CalendarDays className="w-3.5 h-3.5" />
+            {today}
           </div>
         </header>
 
         {/* 统计卡片 */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-          <StatCard icon={<Layers className="w-4 h-4" />} label="全部任务" value={stats.total} tone="indigo" />
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5 fade-up">
+          <StatCard icon={<Layers className="w-4 h-4" />} label="全部任务" value={stats.total} tone="violet" />
           <StatCard icon={<CircleDashed className="w-4 h-4" />} label="进行中" value={stats.active} tone="sky" />
           <StatCard icon={<CheckCircle2 className="w-4 h-4" />} label="已完成" value={stats.done} tone="emerald" />
           <StatCard icon={<AlertCircle className="w-4 h-4" />} label="完成率" value={`${stats.rate}%`} tone="amber" />
         </div>
 
+        {/* 完成进度条 */}
+        <div className="bg-white/70 backdrop-blur rounded-2xl border border-slate-200/70 px-4 py-3 mb-5 fade-up">
+          <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
+            <span>今日完成进度</span>
+            <span className="font-semibold text-slate-700">{stats.rate}%</span>
+          </div>
+          <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-violet-500 to-sky-500 transition-all duration-500"
+              style={{ width: `${stats.rate}%` }}
+            />
+          </div>
+        </div>
+
         {/* 添加任务 */}
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5 mb-5">
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5 mb-5 fade-up">
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="flex-1 relative">
               <input
@@ -187,7 +222,7 @@ export default function App() {
                 onChange={(e) => setTitle(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
                 placeholder="输入要做的事情，回车快速添加…"
-                className="w-full h-11 pl-4 pr-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent bg-slate-50/50"
+                className="w-full h-11 pl-4 pr-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-transparent bg-slate-50/50"
               />
             </div>
             <div className="flex gap-3">
@@ -206,7 +241,7 @@ export default function App() {
               </div>
               <button
                 onClick={handleAdd}
-                className="h-11 px-5 bg-indigo-600 text-white rounded-xl text-sm font-medium hover:bg-indigo-700 active:scale-95 transition-all flex items-center gap-1.5 shadow-md shadow-indigo-200"
+                className="h-11 px-5 bg-gradient-to-r from-violet-600 to-sky-600 text-white rounded-xl text-sm font-medium hover:opacity-90 active:scale-95 transition-all flex items-center gap-1.5 shadow-md shadow-violet-200"
               >
                 <Plus className="w-4 h-4" />
                 添加
@@ -216,7 +251,7 @@ export default function App() {
         </div>
 
         {/* 工具栏 */}
-        <div className="flex flex-col sm:flex-row gap-3 mb-4">
+        <div className="flex flex-col sm:flex-row gap-3 mb-4 fade-up">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
@@ -224,7 +259,7 @@ export default function App() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="搜索任务…"
-              className="w-full h-10 pl-9 pr-3 border border-slate-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400"
+              className="w-full h-10 pl-9 pr-3 border border-slate-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-violet-400"
             />
           </div>
           <div className="flex gap-2">
@@ -234,7 +269,7 @@ export default function App() {
                   key={t.key}
                   onClick={() => setStatusFilter(t.key)}
                   className={`px-3 h-8 rounded-lg text-xs font-medium transition-colors ${
-                    statusFilter === t.key ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                    statusFilter === t.key ? 'bg-violet-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700'
                   }`}
                 >
                   {t.label}
@@ -258,12 +293,14 @@ export default function App() {
         </div>
 
         {/* 列表 */}
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden fade-up">
           {loading ? (
             <div className="py-16 text-center text-slate-400 text-sm">加载中，请稍候…</div>
           ) : filtered.length === 0 ? (
             <div className="py-16 text-center">
-              <ListTodo className="w-12 h-12 mx-auto mb-3 text-slate-200" />
+              <div className="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto mb-3">
+                <ListTodo className="w-8 h-8 text-slate-300" />
+              </div>
               <p className="text-slate-500 text-sm">
                 {tasks.length === 0 ? '暂无任务，添加第一件事吧' : '没有符合条件的任务'}
               </p>
@@ -274,14 +311,14 @@ export default function App() {
                 const meta = priorityMeta[task.priority];
                 const isEditing = editingId === task.id;
                 return (
-                  <li key={task.id} className="flex items-center gap-3 px-4 sm:px-5 py-3.5 group hover:bg-slate-50/70 transition-colors">
-                    <span className={`w-1 self-stretch rounded-full ${meta.bar}`} />
+                  <li key={task.id} className="flex items-center gap-3 px-4 sm:px-5 py-3.5 group hover:bg-slate-50/80 transition-colors">
+                    <span className={`w-1 self-stretch rounded-full bg-gradient-to-b ${meta.bar}`} />
                     <button
                       onClick={() => handleToggle(task)}
                       className={`w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all ${
                         task.is_completed
                           ? 'bg-emerald-500 border-emerald-500 text-white'
-                          : 'border-slate-300 hover:border-indigo-400'
+                          : 'border-slate-300 hover:border-violet-400'
                       }`}
                       aria-label="切换完成状态"
                     >
@@ -300,7 +337,7 @@ export default function App() {
                               if (e.key === 'Escape') cancelEdit();
                             }}
                             onBlur={() => saveEdit(task)}
-                            className="w-full h-8 px-2 border border-indigo-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                            className="w-full h-8 px-2 border border-violet-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-violet-200"
                           />
                         </div>
                       ) : (
@@ -315,7 +352,8 @@ export default function App() {
                       )}
                     </div>
 
-                    <span className={`hidden sm:inline-flex px-2 py-0.5 rounded-md text-xs border ${meta.badge}`}>
+                    <span className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs border ${meta.badge}`}>
+                      <span className={`w-1.5 h-1.5 rounded-full ${meta.dot}`} />
                       {meta.label}
                     </span>
 
@@ -323,7 +361,7 @@ export default function App() {
                       {!isEditing && (
                         <button
                           onClick={() => startEdit(task)}
-                          className="w-8 h-8 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 flex items-center justify-center"
+                          className="w-8 h-8 rounded-lg text-slate-400 hover:text-violet-600 hover:bg-violet-50 flex items-center justify-center"
                           aria-label="编辑任务"
                         >
                           <Pencil className="w-4 h-4" />
@@ -369,18 +407,18 @@ function StatCard({
   icon: ReactNode;
   label: string;
   value: ReactNode;
-  tone: 'indigo' | 'sky' | 'emerald' | 'amber';
+  tone: 'violet' | 'sky' | 'emerald' | 'amber';
 }) {
   const tones: Record<string, string> = {
-    indigo: 'bg-indigo-50 text-indigo-600',
+    violet: 'bg-violet-50 text-violet-600',
     sky: 'bg-sky-50 text-sky-600',
     emerald: 'bg-emerald-50 text-emerald-600',
     amber: 'bg-amber-50 text-amber-600',
   };
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+    <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all">
       <div className={`w-8 h-8 rounded-lg flex items-center justify-center mb-2 ${tones[tone]}`}>{icon}</div>
-      <div className="text-xl font-bold text-slate-800">{value}</div>
+      <div className="text-xl font-bold text-slate-800 tabular-nums">{value}</div>
       <div className="text-xs text-slate-500 mt-0.5">{label}</div>
     </div>
   );
