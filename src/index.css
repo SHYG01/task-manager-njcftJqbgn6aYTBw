@@ -7,6 +7,7 @@ body {
     Roboto, 'Helvetica Neue', Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  background-color: #0b1020;
 }
 
 @keyframes fadeUp {
@@ -29,7 +30,7 @@ body {
   height: 8px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #334155;
   border-radius: 8px;
 }
 ::-webkit-scrollbar-track {
